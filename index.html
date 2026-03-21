@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Poetly - מרכז היצירה</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Heebo:wght@400;700&family=Rubik:ital,wght@0,400;1,400&family=Tinos:ital,wght@0,400;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="connection.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@100..800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<style>
+    :root {
+        --bg: #f8f9fa;
+        --card: #ffffff;
+        --text: #212529;
+        --primary: #6366f1;
+        --accent: #f43f5e;
+        --secondary: #94a3b8;
+        --sidebar: #1e293b;
+    }
+
+    body.dark {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --primary: #818cf8;
+        --sidebar: #020617;
+        --border: #334155;
+        /* גבול עדין לדארק מוד */
+        --input-bg: #0f172a;
+        /* רקע כהה לשדות כתיבה */
+    }
+
+    body {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        transition: 0.3s;
+        overflow-x: hidden;
+        font-size: 18px;
+        /* מוסיף מרווח ביטחון אוטומטי לפי המכשיר */
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 45px 20px 15px 20px;
+        background: var(--card);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .menu-icon {
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--primary);
+        order: 1;
+    }
+
+    #app-title {
+        font-weight: bold;
+        font-size: 20px;
+        order: 2;
+        flex-grow: 1;
+        text-align: center;
+    }
+
+    .header-left {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        order: 3;
+    }
+
+    .sidebar {
+        position: fixed;
+        right: -280px;
+        top: 0;
+        width: 260px;
+        height: 100%;
+        background: var(--sidebar);
+        color: white;
+        transition: 0.3s;
+        z-index: 200;
+        padding: 20px;
+        box-sizing: border-box;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        right: 0;
+    }
+
+    .sidebar-item {
+        padding: 15px;
+        border-bottom: 1px solid #334155;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 150;
+    }
+
+    .container {
+        padding: 15px;
+        /* פחות בזבוז מקום בצדדים */
+        max-width: 600px;
+        /* שומר על זה יפה בטאבלטים */
+        margin: 0 auto;
+        width: 100%;
+        /* מוודא שזה תופס את כל הרוחב במכשירים קטנים */
+        box-sizing: border-box;
+        /* קריטי! מוודא שה-padding לא "דוחף" את האלמנט מחוץ למסך */
+    }
+
+    .page {
+        display: none;
+    }
+
+    .page.active {
+        display: block;
+    }
+
+    .dash-card {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .stat-box {
+        background: var(--bg);
+        padding: 10px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-num {
+        font-size: 20px;
+        font-weight: bold;
+        color: var(--primary);
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: var(--secondary);
+    }
+
+    .search-container {
+        margin-bottom: 15px;
+    }
+
+    .search-bar {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        background: var(--card);
+        color: var(--text);
+    }
+
+    .sub-filter {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+    }
+
+    .sub-filter::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-chip {
+        background: var(--card);
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 5px 12px;
+        border-radius: 20px;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .filter-chip.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .note-card {
+        background: var(--card);
+        border-radius: 15px;
+        padding: 15px;
+        margin-bottom: 15px;
+        position: relative;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-right: 4px solid var(--primary);
+        transition: 0.2s;
+        touch-action: pan-y;
+        /* מאפשר גלילה למעלה-למטה, אבל חוסם גלילה ימינה-שמאלה כדי שהקוד יעבוד */
+        z-index: 10;
+        /* מוודא ששום חלון שקוף לא יושב מעל הפתק ומונע ממך ללחוץ עליו */
+        position: relative;
+    }
+
+    .note-title {
+        font-weight: bold;
+        font-size: 18px;
+        display: block;
+        margin-bottom: 5px;
+        margin-left: 30px;
+    }
+
+    .note-meta {
+        font-size: 12px;
+        color: var(--secondary);
+        margin-bottom: 8px;
+    }
+
+    .note-preview {
+        font-size: 14px;
+        opacity: 0.8;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .favorite-heart {
+        position: absolute;
+        left: 15px;
+        top: 15px;
+        font-size: 22px;
+        cursor: pointer;
+        filter: grayscale(1);
+        transition: 0.2s;
+    }
+
+    .favorite-heart.active {
+        filter: grayscale(0);
+    }
+
+    .fab {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        z-index: 90;
+    }
+
+    input,
+    textarea,
+    select {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        background: var(--card);
+        color: var(--text);
+        font-size: 16px;
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .gemini-btn,
+    .share-note-btn {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+        border: 1px solid #d2e3fc;
+    }
+
+    .gemini-btn {
+        background: #f0f4ff;
+        color: #1a73e8;
+    }
+
+    .share-note-btn {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-color: #c8e6c9;
+        cursor: pointer;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+    }
+
+    .save-btn {
+        flex: 2;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    .cancel-btn {
+        flex: 1;
+        background: #94a3b8;
+        color: white;
+        border: none;
+        border-radius: 10px;
+    }
+
+    .guide-box {
+        background: var(--card);
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-top: 15px;
+        border: 1px solid #ddd;
+    }
+
+    .guide-box b {
+        color: var(--primary);
+        font-weight: 800;
+    }
+
+    .step {
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .share-app-section {
+        background: #334155;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        text-align: center;
+        border: 1px dashed #4ade80;
+    }
+
+    .rhyme-tool {
+        background: var(--bg);
+        padding: 15px;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        border: 1px solid var(--primary);
+    }
+
+    .rhyme-tag {
+        background: var(--card);
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        display: inline-block;
+        margin: 2px;
+        cursor: pointer;
+    }
+
+    .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #333;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        z-index: 1000;
+        display: none;
+    }
+
+    /* עיצוב חלון הגדרות */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(5px);
+        display: none;
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: var(--card);
+        width: 85%;
+        max-width: 400px;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease-out;
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--bg);
+        padding-bottom: 10px;
+    }
+
+    .close-modal {
+        font-size: 28px;
+        cursor: pointer;
+        color: var(--secondary);
+    }
+
+    .settings-group {
+        margin-bottom: 20px;
+    }
+
+    .settings-group label {
+        font-size: 12px;
+        color: var(--primary);
+        font-weight: bold;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .settings-btn {
+        background: var(--bg);
+        border: 1px solid var(--primary);
+        border-radius: 10px;
+        padding: 8px 15px;
+        cursor: pointer;
+        font-size: 16px;
+        color: var(--text);
+        transition: 0.2s;
+    }
+
+    .version-info {
+        text-align: center;
+        font-size: 11px;
+        color: var(--secondary);
+        margin-top: 10px;
+    }
+
+    .insp-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .insp-btn {
+        padding: 5px 10px;
+        border: none;
+        border-radius: 5px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    /* כרטיס השראה בסיסי */
+    .insp-card {
+        padding: 15px;
+        margin-bottom: 12px;
+        position: relative;
+        border: 1px solid rgba(150, 150, 150, 0.2);
+        border-radius: 8px;
+    }
+
+    /* טקסט ההשראה */
+    .insp-content {
+        margin-bottom: 40px;
+        font-size: 16px;
+        color: var(--text-color);
+    }
+
+    /* שורת הכפתורים */
+    .insp-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: absolute;
+        bottom: 10px;
+        left: 15px;
+        right: 15px;
+    }
+/* הגדרות לעמוד ההשראות עצמו */
+#inspirationPage {
+    padding: 0 20px; /* זה מה שיוצר את המרווח מהקצוות */
+    box-sizing: border-box; /* חשוב כדי שה-padding לא ינפח את העמוד */
+    display: flex;
+    flex-direction: column;
+}
+
+/* הגדרה ספציפית לתיבת הטקסט בעמוד זה */
+#inspText {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 15px;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg-color); /* או הצבע שאתה משתמש בו */
+    color: var(--text-color);
+    border: 1px solid rgba(150, 150, 150, 0.3);
+}
+
+    .poem-item-container {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        background-color: #ff3b30;
+        /* אדום של מחיקה */
+    }
+
+    .delete-back {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        z-index: 1;
+    }
+
+    .poem-card {
+        position: relative;
+        background: white;
+        padding: 15px;
+        z-index: 2;
+        transition: transform 0.3s ease;
+        cursor: grab;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+
+    .coming-soon-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        /* זה מה שגורם לו לתפוס את כל המסך */
+        background: #1e293b;
+        /* צבע כהה שמתאים לאפליקציה */
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .coming-soon-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .coming-soon-title {
+        font-size: 2rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #a855f7, #ec4899);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+    }
+
+    .coming-soon-text {
+        font-size: 1.1rem;
+        opacity: 0.8;
+        max-width: 300px;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* העיצוב הייחודי לכפתור החשבון */
+    .unique-account-btn {
+        background: linear-gradient(135deg, #2d3436 0%, #000000 100%);
+        color: white !important;
+        /* מוודא שהטקסט יהיה לבן */
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        border-radius: 20px 5px 20px 5px;
+        /* הפינות המיוחדות */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 20px auto;
+        /* מרכז את הכפתור בתפריט */
+        width: 85%;
+        /* שיתאים לרוחב הסיידבר */
+    }
+
+    .unique-account-btn:hover {
+        transform: scale(1.05);
+        border-radius: 5px 20px 5px 20px;
+        /* היפוך פינות ב-hover */
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* הרקע המטושטש */
+    .modal-overlay {
+        display: none;
+        /* מוסתר בהתחלה */
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        /* רקע כהה */
+        backdrop-filter: blur(12px);
+        /* טשטוש חזק ואיכותי */
+        -webkit-backdrop-filter: blur(12px);
+        /* תמיכה למכשירי Apple */
+        z-index: 10000;
+        /* מעל הכל */
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* התוכן הצף - גרסה מתוקנת */
+    .modal-content {
+        background: var(--card);
+        /* הפושע שוחרר והוחלף במשתנה חכם */
+        color: var(--text);
+        /* מוודא שהטקסט יתאים לרקע */
+        width: 90%;
+        max-width: 550px;
+        max-height: 90vh;
+        border-radius: 20px;
+        padding: 25px;
+        position: relative;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        /* בונוס: מסגרת עדינה שמוסיפה עומק בדארק מוד */
+    }
+
+    /* כפתור ה-X לסגירה */
+    .close-x {
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+    }
+    /* --- הגדרות למחברת הספירלה --- */
+
+/* 1. אפקט הברזל (הספירלה) בצד ימין - בעזרת CSS גרדיאנט */
+.spiral-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50px; /* רוחב אזור הספירלה */
+    height: 100%;
+    background: 
+        /* החורים העגולים */
+        radial-gradient(circle, #f1f2f6 8px, transparent 9px) 25px 16px,
+        /* קווי המתכת של הספירלה */
+        linear-gradient(90deg, #d1d5da 1px, transparent 1px) 35px 0,
+        linear-gradient(90deg, #a5b1c2 2px, transparent 2px) 36px 0,
+        linear-gradient(90deg, #d1d5da 1px, transparent 1px) 38px 0;
+    background-size: 50px 32px; /* חייב להתאים ל-line-height של הטקסט! */
+    background-attachment: local;
+    opacity: 0.8;
+    z-index: 10;
+}
+
+/* 2. הגדרת שוליים רחבים מימין כדי לא לכתוב על הספירלה */
+.spiral-margin {
+    padding-right: 60px !important; /* משאיר מקום לספירלה */
+}
+
+/* 3. אפקט שורות מחברת עבור textarea */
+.notebook-lines {
+    background-image: linear-gradient(#e1e4e8 1px, transparent 1px); /* צבע השורה: אפור בהיר */
+    background-size: 100% 32px; /* גובה השורה */
+    background-attachment: local;
+    
+    /* הגדרות פונט קריטיות לסנכרון */
+    font-family: 'Assistant', sans-serif;
+    font-size: 18px; 
+    line-height: 32px; /* חייב להיות זהה בדיוק ל-background-size! */
+    color: #2f3542;
+    font-weight: 500;
+}
+
+/* התאמה של הפלייסהולדר */
+.notebook-lines::placeholder {
+    color: #a5b1c2;
+    opacity: 0.7;
+}
+
+/* עיצוב הטאבים של הפונטים */
+.font-tab {
+    background: #f1f2f6;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #4b6584;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Assistant', sans-serif;
+}
+
+.font-tab.active {
+    background: #1e3799;
+    color: white;
+    font-weight: bold;
+}
+/* =========================================
+   מחברת ספירלה - התאמה למצב לילה (Dark Mode)
+   ========================================= */
+
+/* 1. הופך את הטקסט במחברת ללבן-בהיר וקריא */
+body.dark #focusTextarea {
+    color: #f5f6fa !important;
+}
+
+/* 2. הופך את השורה העליונה הלבנה לאפור-כהה אלגנטי */
+body.dark #pureFocusOverlay > div:first-child {
+    background: #1e272e !important;
+    border-bottom: 1px solid #2f3640 !important;
+}
+
+/* --- 3. הדלת --- מסיר את המסגרת המרובעת המציקה */
+body.dark #pureFocusOverlay > div:first-child > button:first-child {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* --- 4. קופסת הפונטים --- הרקע הכללי של הטאבים */
+body.dark #pureFocusOverlay > div:first-child > div {
+    background: #2f3640 !important;
+}
+
+/* --- 5. הטאב ה*לא* פעיל --- רקע שקוף כדי שיראו את קופסת הפונטים, וטקסט אפור-בהיר */
+body.dark .font-tab {
+    background: transparent !important;
+    color: #dcdde1 !important;
+}
+
+/* --- 6. הטאב הפעיל --- שומר על הכחול והלבן */
+body.dark .font-tab.active {
+    background: #1e3799 !important;
+    color: white !important;
+}
+/* קונטיינר השלבים - מוודא שהם לא יוצאים מהקופסה בזמן האנימציה */
+.wizard-step {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* אנימציית כניסה מימין */
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* אנימציית יציאה לשמאל */
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.95); }
+}
+
+.animate-in {
+    animation: slideInRight 0.5s forwards;
+}
+
+.animate-out {
+    animation: fadeOut 0.3s forwards;
+}
+/* מודאלים - Poetly Modals */
+.poetly-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* רקע עמום */
+    backdrop-filter: blur(4px); /* טשטוש עדין של הרקע */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000; /* מוודא שזה מעל הכל */
+    transition: opacity 0.3s ease;
+}
+
+.poetly-modal-content {
+    transition: all 0.3s ease;
+    transform: scale(1);
+}
+
+/* אנימציית פתיחה */
+.poetly-modal-overlay[style*="display: flex"] .poetly-modal-content {
+    animation: modalIn 0.3s forwards;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+/* =========================================
+   === ערכת נייר וינטג' - תיקון דף חשבון ===
+   ========================================= */
+
+/* 1. רקע כללי לכל האפליקציה ולדף החשבון הספציפי */
+body.theme-vintage, 
+body.theme-vintage #loginPage,
+body.theme-vintage .page {
+    background-color: #fdf5e6 !important; 
+}
+
+/* 2. המלבן העוטף בדף הבית - ביטול גבול והתמזגות */
+body.theme-vintage div[style*="border: 1px solid #eee !important"] {
+    border: none !important;
+    background-color: #fdf5e6 !important;
+    box-shadow: none !important;
+}
+
+/* 3. כרטיסי הפרופיל וההגדרות בתוך דף החשבון */
+body.theme-vintage #loginPage div[style*="background: white"],
+body.theme-vintage .dash-card {
+    background-color: #fdf5e6 !important;
+    border: 1px solid #dcc4a1 !important;
+    color: #5d4037 !important;
+}
+
+/* 4. צבעי כפתורים וכותרות (משאיר "החשבון שלי" לבן) */
+body.theme-vintage h2:not(.poetly-vip-badge), 
+body.theme-vintage h3, 
+body.theme-vintage div[style*="color: #1e3799"] {
+    color: #8d6e63 !important;
+}
+body.theme-vintage button[onclick*="Note"] {
+    background-color: #a1887f !important;
+    color: white !important;
+}
+
+/* =========================================
+   === ערכת סגול VIP - תיקון דף חשבון ===
+   ========================================= */
+
+/* 1. רקע כללי לכל האפליקציה ולדף החשבון הספציפי */
+body.theme-vip-purple, 
+body.theme-vip-purple #loginPage,
+body.theme-vip-purple .page {
+    background-color: #f3efff !important; 
+}
+
+/* 2. המלבן העוטף בדף הבית - ביטול גבול והתמזגות */
+body.theme-vip-purple div[style*="border: 1px solid #eee !important"] {
+    border: none !important;
+    background-color: #f3efff !important;
+    box-shadow: none !important;
+}
+
+/* 3. כרטיסי הפרופיל וההגדרות בתוך דף החשבון */
+body.theme-vip-purple #loginPage div[style*="background: white"],
+body.theme-vip-purple .dash-card {
+    background-color: #ece7ff !important;
+    border: 1px solid #d4caff !important;
+    color: #4a1e7d !important;
+}
+
+/* 4. צבעי כפתורים וכותרות (משאיר "החשבון שלי" לבן) */
+body.theme-vip-purple h2:not(.poetly-vip-badge), 
+body.theme-vip-purple h3, 
+body.theme-vip-purple div[style*="color: #1e3799"] {
+    color: #8e44ad !important;
+}
+body.theme-vip-purple button[onclick*="Note"] {
+    background-color: #9b59b6 !important;
+    color: white !important;
+}
+.avatar-option {
+    aspect-ratio: 1/1;
+    background: #f8f9fa;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.avatar-option:hover {
+    transform: scale(1.1);
+    background: #ece7ff;
+    border-color: #9b59b6;
+}
+
+.avatar-option:active {
+    transform: scale(0.95);
+}
+
+/* התאמה לערכות נושא */
+body.theme-vip-purple .avatar-option {
+    background: #2e1a47;
+}
+body.theme-vintage .avatar-option {
+    background: #fdf5e6;
+    border-color: #dcc4a1;
+}
+.avatar-option {
+    aspect-ratio: 1/1;
+    background: #f8f9fa;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.avatar-option:hover {
+    transform: scale(1.1);
+    background: #ece7ff;
+    border-color: #9b59b6;
+}
+
+.avatar-option:active {
+    transform: scale(0.95);
+}
+
+/* התאמה לערכות נושא */
+body.theme-vip-purple .avatar-option {
+    background: #2e1a47;
+}
+body.theme-vintage .avatar-option {
+    background: #fdf5e6;
+    border-color: #dcc4a1;
+}
+.avatar-item-animated {
+    aspect-ratio: 1/1;
+    background: #f8f9fa;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    overflow: hidden; /* מבטיח שהתמונה לא תצא מהעיגול */
+    padding: 5px; /* נותן מרווח קטן מסביב לתמונה */
+}
+
+.avatar-item-animated img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* שומר על פרופורציות התמונה המאוירת */
+}
+
+.avatar-item-animated:hover {
+    transform: scale(1.1);
+    background: #ece7ff;
+    border-color: #9b59b6;
+    box-shadow: 0 10px 20px rgba(155, 89, 182, 0.1);
+}
+
+.avatar-item-animated:active {
+    transform: scale(0.95);
+}
+
+/* התאמה לערכות נושא (כמו קודם) */
+body.theme-vip-purple .avatar-item-animated { background: #2e1a47; border-color: #4a1e7d; }
+body.theme-vintage .avatar-item-animated { background: #fdf5e6; border-color: #dcc4a1; }
+/* חסימת גלילה אופקית ומרכוז תקין */
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+#landingPage, #loginView, #signupView {
+    overflow-x: hidden;
+    max-width: 100vw;
+}
+</style>
+
+</head>
+
+<body id="body">
+<div id="landingPage" class="page" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); overflow-y: auto;">
+    
+    <div style="text-align: center; margin-bottom: 30px; display: flex; flex-direction: column; align-items: center;">
+        <img src="logo.png" alt="Poetly Logo" style="width: 120px; height: 120px; object-fit: contain; margin-bottom: 15px;">
+        <h1 style="font-size: 42px; margin: 0; color: #1e3799; font-family: 'Assistant', sans-serif; font-weight: bold;">Poetly</h1>
+        <p style="font-size: 17px; color: #4b6584; margin-top: 5px;">המקום שבו מילים הופכות ליצירה</p>
+    </div>
+
+    <div id="auth-form-container-landing" style="width: 100%; max-width: 380px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 30px; border-radius: 28px; box-shadow: 0 15px 35px rgba(0,0,0,0.12); text-align: center;">
+        
+        <div id="loginView">
+            <h2 style="margin-bottom: 25px; font-size: 20px; color: #2d3436; font-weight: 600;">ברוכים הבאים</h2>
+
+            <button onclick="signInWithGoogle()" style="width: 100%; padding: 14px; background: white; color: #2d3436; border: 1px solid #ddd; border-radius: 14px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" width="20">
+                התחברות עם Google
+            </button>
+
+            <div style="margin: 20px 0; display: flex; align-items: center; gap: 10px;">
+                <div style="flex: 1; height: 1px; background: #eee;"></div>
+                <span style="color: #a5b1c2; font-size: 13px;">או</span>
+                <div style="flex: 1; height: 1px; background: #eee;"></div>
+            </div>
+
+            <input type="email" id="landingEmail" placeholder="אימייל" style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; background: #fcfcfc;">
+            
+            <div style="position: relative; width: 100%; margin-bottom: 15px; direction: ltr;">
+                <input type="password" id="landingPassword" placeholder="סיסמה" style="width: 100%; padding: 12px; padding-left: 45px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; background: #fcfcfc; font-family: 'Assistant', sans-serif; direction: rtl; text-align: right;">
+                <span id="togglePasswordIcon" onclick="togglePasswordVisibility('landingPassword', 'togglePasswordIcon')" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #a5b1c2; font-size: 18px; user-select: none; transition: 0.2s;">🙈</span>
+            </div>
+
+            <button onclick="handleLandingLogin()" style="width: 100%; padding: 12px; background: #1e3799; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">התחברות</button>
+            
+            <button onclick="toggleAuthView('signup')" style="background: none; border: none; color: #1e3799; font-weight: 600; cursor: pointer; font-size: 13px;">עדיין אין לך חשבון? <span style="text-decoration: underline;">צרו אחד</span></button>
+
+            <p id="authErrorLanding" style="color: #eb4d4b; margin-top: 15px; font-size: 13px; min-height: 18px;"></p>
+        </div>
+
+        <div id="signupView" style="display: none; position: relative;">
+            
+            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 20px;">
+                <div id="dot1" style="width: 10px; height: 10px; border-radius: 50%; background: #1e3799; transition: 0.3s;"></div>
+                <div id="dot2" style="width: 10px; height: 10px; border-radius: 50%; background: #eee; transition: 0.3s;"></div>
+                <div id="dot3" style="width: 10px; height: 10px; border-radius: 50%; background: #eee; transition: 0.3s;"></div>
+            </div>
+
+            <div id="regStep1" class="wizard-step">
+                <h2 style="margin-bottom: 10px; font-size: 20px; color: #2d3436; font-weight: 600;">נתחיל מהבסיס</h2>
+                <p style="color: #4b6584; font-size: 14px; margin-bottom: 20px;">הפרטים שישמרו על היצירות שלך</p>
+
+                <input type="email" id="regEmail" placeholder="אימייל" style="width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; background: #fcfcfc;">
+                
+                <div style="position: relative; width: 100%; margin-bottom: 5px; direction: ltr;">
+    <input type="password" id="regPassword" placeholder="סיסמה (לפחות 6 תווים)" oninput="checkPasswordStrength(this.value)" style="width: 100%; padding: 12px; padding-left: 45px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; background: #fcfcfc; font-family: 'Assistant', sans-serif; direction: rtl; text-align: right;">
+    <span id="regToggleIcon" onclick="togglePasswordVisibility('regPassword', 'regToggleIcon')" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #a5b1c2; font-size: 18px; user-select: none; transition: 0.2s;">🙈</span>
+</div>
+
+<div style="height: 4px; background: #eee; border-radius: 2px; margin-bottom: 2px; width: 100%; overflow: hidden; direction: ltr;">
+    <div id="passwordStrengthBar" style="height: 100%; width: 0%; background: #eb4d4b; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+</div>
+<p id="passwordStrengthText" style="font-size: 11px; color: #a5b1c2; margin-bottom: 15px; text-align: right; min-height: 15px;"></p>
+
+                <button onclick="nextStep(2)" id="nextBtnStep1" disabled style="width: 100%; padding: 12px; background: #1e3799; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: not-allowed; margin-bottom: 10px; opacity: 0.5;">המשך לשלב הבא ←</button>
+            </div>
+
+            <div id="regStep2" class="wizard-step" style="display: none;">
+                <h2 style="margin-bottom: 10px; font-size: 20px; color: #2d3436; font-weight: 600;">קצת עליך</h2>
+                <p style="color: #4b6584; font-size: 14px; margin-bottom: 20px;">איך תרצה שנקרא לך?</p>
+
+                <input type="text" id="regFullName" placeholder="שם מלא או כינוי עט" style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; background: #fcfcfc;">
+
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="nextStep(1)" style="width: 30%; padding: 12px; background: #f1f2f6; color: #4b6584; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">חזור</button>
+                    <button onclick="executeProfessionalSignUp()" id="signupBtn" style="width: 70%; padding: 12px; background: #20bf6b; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">צור חשבון ✨</button>
+                </div>
+            </div>
+
+            <div id="regStep3" class="wizard-step" style="display: none; text-align: center;">
+                <div style="font-size: 50px; margin-bottom: 10px;">✨</div>
+                <h2 style="margin-bottom: 10px; font-size: 22px; color: #2d3436; font-weight: bold;">החשבון נוצר!</h2>
+                <p style="color: #4b6584; font-size: 15px; margin-bottom: 20px;">המחברת שלך מוכנה ומחכה רק לך.<br>אפשר להתחיל לכתוב מיד.</p>
+
+                
+                <button onclick="filterBy('home')" style="width: 100%; padding: 12px; background: #1e3799; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">פתח את המחברת שלי</button>
+            </div>
+
+            <p id="regError" style="color: #eb4d4b; margin-top: 15px; font-size: 13px; min-height: 18px;"></p>
+            
+            <div id="backToLoginContainer" style="margin-top: 15px;">
+                <button onclick="toggleAuthView('login')" style="background: none; border: none; color: #4b6584; font-weight: 600; cursor: pointer; font-size: 13px;">כבר יש לך חשבון? <span style="text-decoration: underline; color: #1e3799;">התחבר כאן</span></button>
+            </div>
+        </div>
+
+    </div>
+
+    <button onclick="filterBy('home')" style="margin-top: 30px; background: rgba(255,255,255,0.6); border: none; padding: 10px 22px; border-radius: 20px; color: #4b6584; cursor: pointer; font-size: 13px; font-weight: 500;">
+        המשך ללא התחברות ←
+    </button>
+</div>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <div id="app-title">דף הבית 🏠</div>
+        <div class="header-left">
+          <div class="focus-trigger" onclick="openPureFocusMode()" style="cursor: pointer; font-size: 20px;">✨</div>
+            <div class="inspiration-icon" onclick="openInspirationModal()" style="cursor:pointer; font-size: 20px;">💡</div>
+            <div id="settings-toggle" onclick="openSettings()" style="cursor:pointer; font-size: 20px;">⚙️</div>
+        </div>
+    </header>
+    
+        <div id="loginPage" class="page" style="display: none; padding: 20px; font-family: 'Assistant', sans-serif; direction: rtl; background: #f1f2f6; min-height: 100vh;">
+    <div style="max-width: 500px; margin: 20px auto; display: grid; gap: 20px;">
+        
+        <div style="background: white; border-radius: 24px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center;">
+            <div id="profileImageContainer" style="position: relative; width: 80px; height: 80px; margin: 0 auto 15px;">
+                <div style="width: 100%; height: 100%; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px;">👤</div>
+                <button onclick="triggerImageUpload()" style="position: absolute; bottom: 0; right: 0; background: #1e3799; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-size: 12px;">✎</button>
+            </div>
+            <h2 id="userDisplayName" style="margin: 0; color: #1e3799; font-size: 20px;">טוען שם...</h2>
+            <p id="userEmailDisplay" style="color: #ced6e0; font-size: 14px; margin: 5px 0 15px;">email@example.com</p>
+            <button onclick="triggerEditName()" style="background: none; border: none; color: #1e3799; cursor: pointer; font-size: 13px; margin-top: 5px;">✎ ערוך שם</button>
+            <button onclick="logoutUser()" style="margin-top: 10px; background: #eb4d4b; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%;">
+    התנתקות מהחשבון
+</button>
+        </div>
+
+        <div style="background: white; border-radius: 24px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+            <h3 style="margin: 0 0 15px 0; font-size: 16px; color: #1e3799;">הגדרות פרימיום</h3>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <span>ערכת נושא</span>
+                <select id="themeSelect" onchange="changeTheme(this.value)" style="padding: 5px; border-radius: 8px; border: 1px solid #eee;">
+                    <option value="classic">קלאסי (כחול)</option>
+                    <option value="vintage">נייר וינטג'</option>
+                    <option value="vip-purple">סגול VIP</option>
+                </select>
+            </div>
+
+            <button onclick="exportAllSongs()" style="width: 100%; padding: 12px; background: #f1f2f6; border: none; border-radius: 12px; font-weight: bold; color: #4b6584; cursor: pointer; margin-top: 10px;">📦 ייצוא כל השירים לקובץ</button>
+            <button onclick="exportToExcel()" 
+        style="width: 100%; padding: 14px; background: #217346; border: none; border-radius: 12px; font-weight: bold; color: #ffffff; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <span>📊 ייצוא לאקסל (CSV)</span>
+</button>
+        </div>
+
+        <div style="background: white; border-radius: 24px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+             <button onclick="triggerChangePassword()" style="width: 100%; padding: 12px; background: none; border: 1px solid #eee; border-radius: 12px; color: #2d3436; margin-bottom: 10px; cursor: pointer;">
+    שינוי סיסמה
+</button>
+             <button onclick="askDeleteAccount()" style="width: 100%; padding: 12px; background: #fff5f5; border: 1px solid #feb2b2; border-radius: 12px; color: #e53e3e; font-weight: bold; cursor: pointer;">מחיקת חשבון</button>
+        </div>
+
+        <button onclick="filterBy('home')" style="background: none; border: none; color: #a5b1c2; cursor: pointer; text-decoration: underline; font-size: 14px;">חזרה לדף הבית</button>
+    </div>
+</div>
+
+    <div class="sidebar" id="sidebar">
+        <h3 style="margin-top: 0; text-align: center;">תפריט</h3>
+        <button class="unique-account-btn" onclick="filterBy('login')">
+            <span>החשבון שלי</span>
+            <span style="font-size: 1.2em;">👤</span>
+        </button>
+        <div class="sidebar-item" onclick="filterBy('home')">דף הבית 🏠</div>
+        <div class="sidebar-item" onclick="filterBy('all')">כל השירים 📚</div>
+        <div class="sidebar-item" onclick="filterBy('שירים מלאים')">שירים מלאים 🖋️</div>
+        <div class="sidebar-item" onclick="filterBy('שירים קצרים')">שירים קצרים ⚡</div>
+        <div class="sidebar-item" onclick="filterBy('favorites')">שירים שאהבתי ❤️</div>
+        <div class="sidebar-item" onclick="filterBy('רעיונות')">רעיונות 💭</div>
+        <div class="sidebar-item" onclick="filterBy
+    ('archived')">ארכיון 📁</div>
+        <div style="text-align: center; margin: 20px 0;">
+
+            </button>
+        </div>
+        <div id="poemsList"></div>
+
+
+        <button onclick="openSharePage()"
+            style="background: #4ade80; color: #1e293b; border: none; padding: 10px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px;">
+            ששששששששש לא מגלים🤫
+        </button>
+
+    </div>
+
+    <div id="shareAppPage"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #1e293b; z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
+        <div class="coming-soon-container" style="text-align: center; color: white; width: 100%;">
+            <h1 style="margin-top: 0; color: #a855f7;">Poetly 2.2.0</h1>
+            <div class="coming-soon-icon" style="font-size: 5rem; margin: 20px 0;">🚀</div>
+            <h2 class="coming-soon-title">בקרוב אצלכם...</h2>
+            <p class="coming-soon-text" style="padding: 0 20px; max-width: 400px; margin: 0 auto;">
+                אנחנו בונים מערכת שתאפשר התחברות, שיתוף בין חברים ועוד הרבה דברים שווים
+            </p>
+
+            <button class="settings-btn"
+                style="width: 200px; margin: 30px auto; display: block; background: #334155; color: white; padding: 10px; border-radius: 8px;"
+                onclick="closeSharePage()">
+                הבנתי, חזרה
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="homePage" class="page active">
+            <div class="dash-card">
+    <h2 style="margin-top:0">ברוך הבא, <span id="welcomeUserName">אורח</span> 👋</h2>
+                <div id="daily-prompt" style="font-style: italic; color: var(--primary); min-height: 40px;">
+                </div>
+                <button class="save-btn" style="margin-top:15px; width:100%" onclick="openNewNote()">+ יצירה
+                    חדשה</button>
+            </div>
+
+            <div class="dash-card">
+                <h3 style="margin-top:0">הסטטיסטיקה שלך 📊</h3>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-total">0</span>
+                        <span class="stat-label">שירים</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-fav">0</span>
+                        <span class="stat-label">אהובים</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-words">0</span>
+                        <span class="stat-label">מילים</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="last-note-container"></div>
+        </div>
+
+        <div id="listPage" class="page">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-bar" placeholder="חפש בכותרת או בתוכן השיר..."
+                    oninput="renderList()">
+            </div>
+            <div id="subFilterContainer" class="sub-filter"></div>
+            <div id="itemsList"></div>
+        </div>
+        <div id="viewModal" class="modal-overlay" onclick="closeViewModal(event)">
+            <div class="modal-content view-mode">
+                <span class="close-x" onclick="document.getElementById('viewModal').style.display='none'">&times;</span>
+
+                <h2 id="viewTitle" style="text-align: center; color: var(--primary); margin-bottom: 20px;"></h2>
+
+                <div id="viewContent" style="white-space: pre-wrap; line-height: 1.6; font-size: 1.1em; color: #333;">
+                </div>
+
+                <div style="margin-top: 30px; text-align: center; display: flex; justify-content: center; gap: 10px;">
+                    <button class="save-btn" onclick="shareCurrentNote()"
+                        style="background-color: #2563eb; flex: 1; padding: 12px; border-radius: 8px; color: white; border: none; cursor: pointer; font-weight: bold;">
+                        שתף שיר 📤
+                    </button>
+                    <button class="cancel-btn" onclick="document.getElementById('viewModal').style.display='none'"
+                        style="flex: 1; padding: 12px; border-radius: 8px; background-color: #f1f5f9; border: 1px solid #cbd5e1; cursor: pointer; color: #334155; font-weight: bold;">
+                        סגור
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 30px; text-align: center;">
+        </div>
+    </div>
+    </div>
+    <div id="editorModal" class="modal-overlay" onclick="closeEditorOutside(event)">
+
+        <div id="editorPage" class="modal-content">
+            <span class="close-x" onclick="closeEditorModal()">&times;</span>
+
+            <h2 id="editorTitle">יצירה חדשה</h2>
+
+            <div class="rhyme-tool">
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="rhymeInput" placeholder="מילה לחרוז..." style="margin-bottom:0;">
+                    <button onclick="getRhymes()"
+                        style="width:auto; padding:0 15px; background:var(--primary); color:white; border:none; border-radius:8px;">חרוז</button>
+                </div>
+                <div id="rhymeResults" style="margin-top:10px;"></div>
+            </div>
+
+            <div id="toast" class="toast"></div>
+
+            <div class="action-buttons">
+                <a href="https://gemini.google.com/" target="_blank" class="gemini-btn"><span>✧</span> Gemini</a>
+                <div class="share-note-btn" onclick="shareCurrentNote()"><span>🔗</span> שיתוף שיר</div>
+            </div>
+
+            <input type="text" id="noteTitle" placeholder="כותרת..."
+                oninput="localStorage.setItem('poetly_title_draft', this.value)">
+            <input type="date" id="noteDate">
+
+            <select id="noteCategory">
+                <option value="שירים מלאים">שירים מלאים</option>
+                <option value="שירים קצרים">שירים קצרים</option>
+                <option value="רעיונות">רעיונות</option>
+            </select>
+
+            <input type="text" id="noteSubCategory" placeholder="תת נושא (צבא, אהבה, משפחה)...">
+
+            <textarea id="noteContent" style="min-height: 250px;" placeholder="כאן המילים שלך מתחילות..."
+                oninput="localStorage.setItem('poetly_draft', this.value); updateWordCount();"></textarea>
+
+            <div id="editor-stats" style="font-size: 0.8em; color: var(--secondary); margin-top: 5px;">מילים: 0 |
+                תווים: 0</div>
+
+            <button onclick="toggleRhymes()"
+                style="background: #4ade80; color: #1e293b; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; margin: 10px 0; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span>🔍</span> חפש חרוזים ב"חרוזית"
+            </button>
+
+            <div id="rhyme-container"
+                style="display: none; width: 100%; height: 450px; margin-top: 10px; border-radius: 12px; overflow: hidden; border: 2px solid #4ade80; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative;">
+                <iframe src="https://xn--9dbcb2e.com/"
+                    style="width: 125%; height: 125%; border: none; background: white; transform: scale(0.8); transform-origin: top left; position: absolute; left: 0; top: 0;"></iframe>
+            </div>
+
+            <div class="btn-group">
+                <button class="save-btn" onclick="saveNote()">שמור</button>
+                <button class="cancel-btn" onclick="closeEditorModal()">ביטול</button>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button id="archiveBtn"
+                    style="background: none; border: none; color: var(--accent); cursor: pointer; font-size: 14px; text-decoration: underline;"
+                    onclick="handleArchiveFromEditor()">העבר לארכיון</button>
+            </div>
+        </div>
+    </div>
+    <div id="settings-modal" class="modal-overlay" onclick="closeSettings(event)">
+
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>הגדרות ⚙️</h3>
+                <span class="close-modal" onclick="closeSettings(null)">&times;</span>
+            </div>
+
+            <div style="margin-top: 15px; direction: rtl;">
+                <div style="color: #673ab7; font-size: 12px; font-weight: bold; margin-bottom: 8px; text-align: right;">
+                    טקסט</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="color: var(--text-color); font-size: 14px;">גודל גופן</span>
+                    <input type="range" id="font-size-slider" min="14" max="30" value="18"
+                        oninput="updateFontSize(this.value)" style="flex-grow: 1; margin: 0 10px;">
+                    <span id="font-size-display" style="font-weight: bold; color: var(--text-color);">19px</span>
+                </div>
+            </div>
+
+            <div style="color: #673ab7; font-size: 12px; font-weight: bold; margin-bottom: 8px; text-align: right;">
+                סגנון כתב</div>
+            <select id="font-family-select" onchange="updateFontFamily(this.value)" class="settings-btn"
+                style="width: 100%; text-align: right; padding: 10px; border-radius: 8px; border: 1px solid #ddd; background: var(--bg-color); color: var(--text-color); margin-bottom: 25px;">
+                <option value="'Assistant', sans-serif">אסיסטנט (נקי)</option>
+                <option value="'Heebo', sans-serif">היבו (מודרני)</option>
+                <option value="'Rubik', sans-serif">רוביק (מעוגל)</option>
+                <option value="'Tinos', serif">טינוס (ספרותי/קלאסי)</option>
+            </select>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+            <div style="text-align: right;">
+                <div
+                    style="margin-bottom: 10px; font-size: 14px; color: var(--text-color); display: flex; justify-content: space-between; direction: rtl;">
+                    <span>נפח אחסון בשימוש:</span>
+                    <span id="storage-status" style="font-weight: bold; color: #4CAF50;">0%</span>
+                </div>
+                <div
+                    style="width: 100%; background: #eee; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 30px;">
+                    <div id="storage-bar" style="width: 0%; background: #4CAF50; height: 100%; transition: width 0.5s;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="color: #673ab7; font-size: 12px; font-weight: bold; margin-bottom: 15px; text-align: right;">
+                נראות</div>
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; direction: rtl; margin-bottom: 15px;">
+                <span style="color: var(--text-color);">מצב כהה ידני</span>
+                <button id="modal-theme-toggle" class="settings-btn" onclick="toggleTheme()"
+                    style="background: none; border: 1px solid #ddd; padding: 5px 15px; border-radius: 20px; cursor: pointer;">🌙</button>
+            </div>
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; direction: rtl; margin-bottom: 20px;">
+                <span style="color: var(--text-color); font-size: 14px;">החלפה אוטומטית (20:00 - 06:00)</span>
+                <input type="checkbox" id="auto-theme-toggle" onchange="toggleAutoTheme()"
+                    style="width: 18px; height: 18px; cursor: pointer;">
+            </div>
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <button onclick="toggleChangelog()"
+                    style="width: 100%; background: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                    עדכוני גרסה 📜
+                </button>
+
+                <div id="changelog-content"
+                    style="display: none; margin-top: 10px; background: var(--bg); padding: 10px; border-radius: 8px; font-size: 13px; text-align: right; direction: rtl; line-height: 1.6;">
+                    <strong style="color: var(--primary);">גרסה 2.1.2 (נוכחית):</strong><br>
+                    • תיקון מרווח עליון (התאמה למצלמת סלפי)<br>
+                    • אפשרות למחיקת שירים ישירות מהאפליקציה<br>
+                    • הוספת לוגו רשמי ושינוי אייקון<br>
+                    • שליטה משופרת בגודל הגופן<br>
+                    • שיפורי רזולוציה והתאמה למכשירים השונים<br>
+                    • תיקוני באגים
+                </div>
+            </div>
+            <div class="version-info" style="text-align: center; margin-top: 20px;">v2.1.2</div>
+            <div class="privacy-container" style="text-align: center; margin-top: 20px; padding: 10px;">
+                <a href="#" onclick="openPrivacy(event)"
+                    style="color: #888; font-size: 13px; text-decoration: underline; opacity: 0.7;">
+                    מדיניות פרטיות | Privacy Policy
+                </a>
+            </div>
+        </div>
+    </div>
+ <div id="inspirationModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center;" onclick="closeInspirationModal()">
+    
+    <div class="modal-content" style="background: var(--bg-color, #fff); color: var(--text-color, #333); width: 90%; max-width: 450px; padding: 20px; border-radius: 20px; position: relative; max-height: 80vh; overflow-y: auto;" onclick="event.stopPropagation()">
+        
+        <span style="position: absolute; top: 10px; left: 15px; font-size: 24px; cursor: pointer;" onclick="closeInspirationModal()">×</span>
+        
+        <h2 style="margin-top: 10px; text-align: center;">רעיונות מהירים 💡</h2>
+        
+        <textarea id="inspText" 
+                  style="width: 100%; min-height: 100px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; display: block; margin: 10px 0;" 
+                  placeholder="רעיון מהיר שקפץ לראש..."></textarea>
+        
+        <button class="save-btn" 
+                onclick="saveInspiration()" 
+                style="margin: 10px auto; width: 120px; display: block;">השראה</button>
+                
+        <div id="inspList" style="margin-top: 20px; width: 100%;"></div>
+    </div>
+</div>
+
+    <div id="shareAppPage" class="page">
+        <div class="coming-soon-container">
+            <div class="coming-soon-icon">🚀</div>
+            <h2 class="coming-soon-title">משהו גדול מתבשל...</h2>
+            <p class="coming-soon-text">
+                אנחנו עובדים על גרסה 2.2.0 שתאפשר לכם לשתף את Poetly עם כל העולם בקליק אחד.
+            </p>
+            <button class="cancel-btn" style="margin-top:20px; width:100%;" onclick="filterBy('home')">
+                חזור לדף הבית
+            </button>
+        </div>
+    </div>
+    </div>
+
+    <div class="fab" id="fab" onclick="openNewNote()">+</div>
+<div id="toast-container" style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
+
+<div id="custom-confirm" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 20000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: white; padding: 30px; border-radius: 24px; width: 85%; max-width: 350px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); direction: rtl; font-family: 'Assistant', sans-serif;">
+        <h3 style="margin: 0 0 15px 0; color: #1e3799;">בדיקת אישור</h3>
+        <p id="confirm-text" style="color: #4b6584; margin-bottom: 25px; line-height: 1.5;"></p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button id="confirm-yes" style="flex: 1; padding: 12px; background: #eb4d4b; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">מחיקה</button>
+            <button id="confirm-no" style="flex: 1; padding: 12px; background: #f1f2f6; color: #4b6584; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;">ביטול</button>
+        </div>
+    </div>
+</div>
+<div id="pureFocusOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 30000; flex-direction: column; padding: 0; box-sizing: border-box; overflow: hidden;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #ffffff; border-bottom: 1px solid #eee; z-index: 30001;">
+        
+        <button type="button" onclick="closePureFocusMode(event)" style="background: none; border: none; font-size: 18px; cursor: pointer;">🚪</button>
+
+        <div style="display: flex; gap: 8px;">
+            <button type="button" onclick="setNotebookFont('playpen')" id="btnFontRound" class="font-tab active">עגול</button>
+            <button type="button" onclick="setNotebookFont('levin')" id="btnFontScribble" class="font-tab">משורבט</button>
+        </div>
+
+        <button type="button" onclick="transferFocusTextToNewNote(event)" style="background: #1e3799; border: none; padding: 8px 15px; border-radius: 12px; font-weight: bold; color: white; cursor: pointer; font-family: 'Assistant', sans-serif; font-size: 13px;">✅ סיימתי</button>
+    </div>
+
+    <div class="spiral-container" style="position: relative; flex: 1; width: 100%; background: white; overflow: hidden;">
+        <textarea id="focusTextarea" class="notebook-lines spiral-margin" placeholder="המוזה מחכה רק לך..." style="width: 100%; height: 100%; border: none; outline: none; padding: 30px 25px 30px 70px; box-sizing: border-box; resize: none; direction: rtl; position: absolute; top: 0; left: 0; font-family: 'Playpen Sans', cursive; font-size: 20px; line-height: 32px;"></textarea>
+    </div>
+</div>
+<button id="backToTop" onclick="scrollToTop()" 
+    style="display: none; position: fixed; bottom: 30px; left: 20px; width: 50px; height: 50px; background: #1e3799; color: white; border: none; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 9999; transition: 0.3s; font-size: 20px; align-items: center; justify-content: center; outline: none;">
+    ↑
+</button>
+<div id="nameEditModal" class="poetly-modal-overlay" style="display: none;">
+    <div class="poetly-modal-content" style="background: white; border-radius: 20px; padding: 25px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-family: 'Assistant', sans-serif;">
+        <h3 style="margin-top: 0; color: #1e3799; font-size: 20px;">עריכת שם הפרופיל ✎</h3>
+        <p style="margin: 10px 0 15px; color: #a5b1c2; font-size: 14px;">הכנס שם או כינוי חדש שיופיע בדף הבית ובפרופיל:</p>
+        <input type="text" id="editNameInput" placeholder="הכנס שם חדש..." style="padding: 12px; border-radius: 12px; border: 1px solid #ddd; width: 85%; text-align: center; font-size: 16px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button onclick="saveNewName()" style="background: #20bf6b; color: white; border: none; padding: 12px; border-radius: 14px; font-weight: bold; cursor: pointer;">שמור שינויים</button>
+            <button onclick="closeNameEditModal()" style="background: #eee; border: none; padding: 12px; border-radius: 14px; color: #4b6584; cursor: pointer;">ביטול</button>
+        </div>
+    </div>
+</div>
+
+<div id="accountDeleteModal" class="poetly-modal-overlay" style="display: none;">
+    <div class="poetly-modal-content" style="background: white; border-radius: 20px; padding: 25px; max-width: 420px; width: 92%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-family: 'Assistant', sans-serif; border: 2px solid #feb2b2;">
+        <div style="font-size: 35px; color: #e53e3e; margin-bottom: 15px;">⚠️</div>
+        <h3 style="margin-top: 0; color: #e53e3e; font-size: 22px;">מחיקת חשבון לצמיתות</h3>
+        <p style="margin: 10px 0 15px; color: #4b6584; font-size: 14px;">הפעולה אינה הפיכה! כל השירים, הרשימות והנתונים שלך יימחקו ולא ניתן יהיה לשחזרם.</p>
+        <p style="margin-bottom: 10px; color: #a5b1c2; font-size: 13px;">למחיקה סופית, הקלד את המילה <strong>אישור</strong> בשדה למטה:</p>
+        <input type="text" id="deleteAccountInput" placeholder="הקלד 'אישור'..." style="padding: 12px; border-radius: 12px; border: 2px solid #ddd; width: 85%; text-align: center; font-size: 16px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+            <button onclick="confirmAccountDelete()" style="background: #e53e3e; color: white; border: none; padding: 12px; border-radius: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase;">מחק הכל לצמיתות!</button>
+            <button onclick="closeAccountDeleteModal()" style="background: #eee; border: none; padding: 12px; border-radius: 14px; color: #4b6584; cursor: pointer; font-size: 13px;">ביטול, תחזירו אותי אחורה</button>
+        </div>
+    </div>
+</div>
+<div id="passwordChangeModal" class="poetly-modal-overlay" style="display: none;">
+    <div class="poetly-modal-content" style="background: white; border-radius: 20px; padding: 25px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); font-family: 'Assistant', sans-serif;">
+        <h3 style="margin-top: 0; color: #1e3799; font-size: 20px;">שינוי סיסמה 🔐</h3>
+        
+        <div style="position: relative; width: 85%; margin: 0 auto;">
+            <input type="password" id="newPasswordInput" 
+                   oninput="checkPasswordStrength(this.value, 'changePassBar', 'changePassText', 'savePassBtn')" 
+                   placeholder="סיסמה חדשה..." 
+                   style="padding: 12px 40px 12px 12px; border-radius: 12px; border: 1px solid #ddd; width: 100%; text-align: center; font-size: 16px;">
+            <span id="toggleNewPass" onclick="togglePasswordVisibility('newPasswordInput', 'toggleNewPass')" 
+                  style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 20px;">🙈</span>
+        </div>
+        
+        <div style="width: 85%; height: 6px; background: #eee; border-radius: 10px; margin: 8px auto; overflow: hidden;">
+            <div id="changePassBar" style="width: 0%; height: 100%; transition: 0.3s ease;"></div>
+        </div>
+        <p id="changePassText" style="margin: 0 0 15px; font-size: 12px; font-weight: bold; height: 15px;"></p>
+        
+        <div style="position: relative; width: 85%; margin: 0 auto 20px;">
+            <input type="password" id="confirmPasswordInput" placeholder="אימות סיסמה..." 
+                   style="padding: 12px 40px 12px 12px; border-radius: 12px; border: 1px solid #ddd; width: 100%; text-align: center; font-size: 16px;">
+            <span id="toggleConfirmPass" onclick="togglePasswordVisibility('confirmPasswordInput', 'toggleConfirmPass')" 
+                  style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 20px;">🙈</span>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button id="savePassBtn" onclick="saveNewPassword()" disabled style="background: #1e3799; color: white; border: none; padding: 12px; border-radius: 14px; font-weight: bold; cursor: not-allowed; opacity: 0.5;">עדכן סיסמה</button>
+            <button onclick="closePasswordModal()" style="background: #eee; border: none; padding: 12px; border-radius: 14px; color: #4b6584; cursor: pointer;">ביטול</button>
+        </div>
+    </div>
+</div>
+<div id="profileImageModal" class="poetly-modal-overlay" style="display: none;">
+    <div class="poetly-modal-content" style="background: white; border-radius: 28px; padding: 30px; max-width: 500px; width: 92%; text-align: center; font-family: 'Assistant', sans-serif;">
+        
+        <h3 style="margin: 0 0 10px 0; color: #1e3799; font-size: 24px;">איך נזהה את המשורר שבך? ✨</h3>
+        <p style="color: #a5b1c2; font-size: 15px; margin-bottom: 25px;">בחר דמות מאוירת ייחודית או העלה תמונה אישית מהמכשיר</p>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px;">
+            
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairShortRound&accessoriesType=Round&hairColor=Black&facialHairType=Blank&clotheType=BlazerShirt&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairShortRound&accessoriesType=Round&hairColor=Black&facialHairType=Blank&clotheType=BlazerShirt&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 1">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=LongHairCurvy&accessoriesType=Blank&hairColor=BrownDark&facialHairType=Blank&clotheType=GraphicShirt&eyeType=EyeRoll&eyebrowType=DefaultNatural&mouthType=Smile&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=LongHairCurvy&accessoriesType=Blank&hairColor=BrownDark&facialHairType=Blank&clotheType=GraphicShirt&eyeType=EyeRoll&eyebrowType=DefaultNatural&mouthType=Smile&skinColor=Light" alt="Avatar 2">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairDreads01&accessoriesType=Sunglasses&hairColor=Black&facialHairType=BeardMagestic&clotheType=Hoodie&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Brown')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairDreads01&accessoriesType=Sunglasses&hairColor=Black&facialHairType=BeardMagestic&clotheType=Hoodie&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Brown" alt="Avatar 3">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=LongHairBob&accessoriesType=Blank&hairColor=Blonde&facialHairType=Blank&clotheType=BlazerSweater&eyeType=Wink&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=LongHairBob&accessoriesType=Blank&hairColor=Blonde&facialHairType=Blank&clotheType=BlazerSweater&eyeType=Wink&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 4">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairFrizzle&accessoriesType=Blank&hairColor=Black&facialHairType=BeardMedium&clotheType=Overall&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairFrizzle&accessoriesType=Blank&hairColor=Black&facialHairType=BeardMedium&clotheType=Overall&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 5">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=LongHairDreads&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Happy&eyebrowType=Default&mouthType=Default&skinColor=Brown')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=LongHairDreads&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Happy&eyebrowType=Default&mouthType=Default&skinColor=Brown" alt="Avatar 6">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairSides&accessoriesType=Blank&hairColor=Brown&facialHairType=Blank&clotheType=Overall&eyeType=EyeRoll&eyebrowType=UnibrowNatural&mouthType=Smile&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairSides&accessoriesType=Blank&hairColor=Brown&facialHairType=Blank&clotheType=Overall&eyeType=EyeRoll&eyebrowType=UnibrowNatural&mouthType=Smile&skinColor=Light" alt="Avatar 7">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=LongHairBun&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=CollarSweater&eyeType=WinkWacky&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=LongHairBun&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=CollarSweater&eyeType=WinkWacky&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 8">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairShortWaved&accessoriesType=Blank&hairColor=Black&facialHairType=BeardLight&clotheType=Hoodie&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Brown')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=ShortHairShortWaved&accessoriesType=Blank&hairColor=Black&facialHairType=BeardLight&clotheType=Hoodie&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Brown" alt="Avatar 9">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=LongHairStraight&accessoriesType=Blank&hairColor=BlondeGolden&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Squint&eyebrowType=UnibrowNatural&mouthType=Smile&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=LongHairStraight&accessoriesType=Blank&hairColor=BlondeGolden&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Squint&eyebrowType=UnibrowNatural&mouthType=Smile&skinColor=Light" alt="Avatar 10">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=Hat&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=Hat&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Default&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 11">
+            </div>
+
+            <div onclick="updateAvatar('https://avataaars.io/?avatarStyle=Transparent&topType=Turban&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Happy&eyebrowType=Default&mouthType=Default&skinColor=Light')" class="avatar-item-animated">
+                <img src="https://avataaars.io/?avatarStyle=Transparent&topType=Turban&accessoriesType=Blank&hairColor=Black&facialHairType=Blank&clotheType=GraphicShirt&eyeType=Happy&eyebrowType=Default&mouthType=Default&skinColor=Light" alt="Avatar 12">
+            </div>
+
+        </div>
+
+        <div style="position: relative; margin-bottom: 25px;">
+            <hr style="border: 0; border-top: 1px solid #eee;">
+            <span style="position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: white; padding: 0 15px; color: #ced6e0; font-size: 13px; font-weight: bold;">או</span>
+        </div>
+
+        <button onclick="document.getElementById('fileInput').click()" 
+            style="width: 100%; padding: 15px; background: #f1f2f6; color: #1e3799; border: none; border-radius: 18px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <span>📸</span> העלאה מהגלריה / מצלמה
+        </button>
+        <input type="file" id="fileInput" hidden accept="image/*" onchange="uploadImage(this)">
+
+        <button onclick="closeModal('profileImageModal')" style="margin-top: 25px; background: none; border: none; color: #eb4d4b; font-weight: bold; cursor: pointer; font-size: 15px;">ביטול</button>
+    </div>
+</div>
+    <script>
+        let notes = JSON.parse(localStorage.getItem('poetly_notes')) || [];
+        let inspirations = JSON.parse(localStorage.getItem('poetly_insp')) || [];
+        let currentEditId = null;
+        let currentFilter = 'home';
+        let currentSubFilter = 'all';
+
+        const prompts = [
+            // --- עומק ופילוסופיה ---
+            "איזה צבע יש לגעגוע?",
+            "מה הדבר שהכי מפחיד אותך, ומה הדבר שנותן לך אומץ?",
+            "כתוב על הבטחה שהבטחת לעצמך ולא קיימת.",
+            "לו היית יכול לברוח לעולם אחר לעשר דקות, לאן היית הולך?",
+            "מה היית אומר לעצמך של לפני שנתיים?",
+            "כתוב על מישהו שאתה מעריך אבל מעולם לא אמרת לו את זה.",
+            "מה המשמעות של המילה 'בית' עבורך כרגע?",
+            "תאר רגע שבו הרגשת גאווה עצמית אמיתית.",
+            "כתוב על טעות שהפכה לשיעור הכי חשוב שלמדת.",
+            "איזו מחשבה מחזיקה אותך ער בלילה?",
+            "מה המשקל האמיתי של הדברים שאתה סוחב בלב?",
+            "כתוב על רגע שבו הרגשת שהזמן עוצר מלכת.",
+            "אם היית יכול לשאול את העתיד שאלה אחת, מה היא הייתה?",
+            "תאר את התחושה של להיות לבד בתוך קהל גדול.",
+            "כתוב על משהו שאיבדת וגילית שאתה לא באמת רוצה למצוא.",
+
+            // --- זיכרונות וזמן ---
+            "תכתוב על ריח שמזכיר לך תקופה אחרת בחיים.",
+            "מה הזיכרון הכי חזק שיש לך מהילדות המוקדמת?",
+            "כתוב על הפעם הראשונה שבה הרגשת באמת מבוגר.",
+            "לו היית יכול לשלוח מכתב לעצמך הילד, מה היה כתוב בו?",
+            "תאר פגישה דמיונית עם דמות מהעבר שאתה מתגעגע אליה.",
+            "איך נראית הדרך חזרה הביתה אחרי היעדרות ארוכה?",
+            "כתוב על שיר שפעם אהבת והיום קשה לך לשמוע.",
+            "תאר צעצוע או חפץ מהילדות שעיצב את מי שאתה היום.",
+            "כתוב על מקום שכבר לא קיים חוץ מאשר בזיכרון שלך.",
+            "מה היה הרגע שבו הבנת שהחיים שלך עומדים להשתנות?",
+
+            // --- חושים ורגעים קטנים ---
+            "איך נשמע השקט של הלילה?",
+            "תאר את הנוף מהחלון שלך כאילו זו הפעם הראשונה שאתה רואה אותו.",
+            "כתוב על שיחה ששמעת במקרה ברחוב או באוטובוס.",
+            "תאר את התחושה של להוריד נעליים אחרי יום ארוך ומתיש.",
+            "איך מרגישה הלגימה הראשונה של הקפה בבוקר?",
+            "כתוב על חפץ קטן בחדר ותמציא לו סיפור חיים שלם.",
+            "תאר את הטעם של המאכל האהוב עליך בצורה הכי פואטית שאפשר.",
+            "כתוב על רגע של צחוק בלתי נשלט עם חברים.",
+            "תאר את התחושה של גשם ראשון על העור.",
+            "תאר את המרקם של בד או חומר שמשרה עליך רוגע.",
+            "כתוב על הצליל של העיר המתעוררת לפנות בוקר.",
+            "תאר את האור שחודר דרך התריסים בשעת צהריים.",
+
+            // --- אתגרים פואטיים ---
+            "תבחר מילה אחת: 'מחר', ותתחיל ממנה.",
+            "כתוב שיר שמתחיל במילה 'אולי' ומסתיים ב'תמיד'.",
+            "כתוב שיר שכל שורה בו מתחילה באות אחרת של השם שלך.",
+            "כתוב שיר שנגמר במילה 'תודה'.",
+            "תאר את השעה שלפני הזריחה, כשהעולם עדיין ישן.",
+            "כתוב שיר שמשתמש רק בחמשת החושים.",
+            "תבחר צבע ותכתוב עליו מבלי להזכיר את השם שלו.",
+            "כתוב דיאלוג בין השמש לירח ברגע הליקוי.",
+            "כתוב שיר שבו כל שורה קצרה מהשורה שלפניה.",
+
+            // --- טבע וסביבה ---
+            "איך נראים השמיים ברגע שבו היום הופך ללילה?",
+            "תאר את הרעש של העיר הגדולה לעומת השקט של השדה.",
+            "כתוב על עץ שראית בדרך ותהה מה הוא עבר.",
+            "תאר את התנועה של המים בנהר או בים.",
+            "כתוב על חיה שפגשת במקרה והמבט שהחלפתם.",
+            "תאר את הריח של האדמה אחרי סערה.",
+            "כתוב על ההבדל בין חוף הים בחורף לחוף הים בקיץ.",
+
+            // --- השראה "יומית" ---
+            "מה הדבר הראשון שתעשה כשתגשים את החלום הכי גדול שלך?",
+            "לו היית יכול לשנות רגע אחד מהשבוע האחרון, מה הוא היה?",
+            "איך נראית אהבה בעיניים של אדם זר?",
+            "כתוב על הבטחה שקיימת למרות שהיה קשה.",
+            "מה המעשה הטוב הכי קטן שעשית היום?",
+            "תאר את האדם שהכי השפיע עליך, מבלי לנקוב בשמו.",
+            "כתוב על הרגע ביום שבו אתה מרגיש הכי 'אתה'.",
+            "מה היית כותב על קיר שכולם יוכלו לראות?",
+            "תאר מסע ליעד שמעולם לא היית בו, רק על סמך דמיונך.",
+            "כתוב על יום שבו הכל הלך הפוך, ובכל זאת מצאת בו יופי.",
+            "איך מרגישה ההקלה שאחרי מאמץ פיזי גדול?",
+            "תאר את המעבר בין חושך מוחלט לאור פתאומי.",
+            "כתוב על מילה שפעם פגעה בך והיום כבר אין לה כוח.",
+            "מה היית משנה בעולם לו הייתה לך שעה אחת של כוח מוחלט?",
+            "תאר את הרגע שבו אתה נרדם – איפה המחשבות שלך נמצאות?"
+        ];
+        function Toast(text) {
+            const t = document.getElementById('toast');
+            t.innerText = text;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2500);
+        }
+
+        function getRhymes() {
+            const word = document.getElementById('rhymeInput').value.trim();
+            if (!word || word.length < 2) return;
+
+            // קביעת אורך הסיומת: אם המילה ארוכה, נחפש 3 אותיות. אם קצרה, נסתפק ב-2.
+            const suffixLength = word.length >= 4 ? 3 : 2;
+            const suffix = word.slice(-suffixLength);
+
+            const matches = [];
+
+            notes.forEach(n => {
+                // ניקוי סימני פיסוק מהתוכן כדי שלא יפריעו לחריזה
+                const cleanContent = n.content.replace(/[.,!?;:]/g, " ");
+                const words = cleanContent.split(/\s+/);
+
+                words.forEach(w => {
+                    // ניקוי המילה הספציפית מתווים מיותרים
+                    const cleanW = w.trim();
+
+                    // התנאים לחרוז טוב:
+                    // 1. נגמר בסיומת שקבענו
+                    // 2. המילה לא זהה למילה המקורית
+                    // 3. המילה מספיק ארוכה כדי להיחשב חרוז
+                    // 4. עוד לא הוספנו אותה לרשימה
+                    if (cleanW.endsWith(suffix) &&
+                        cleanW !== word &&
+                        cleanW.length >= 2 &&
+                        !matches.includes(cleanW)) {
+                        matches.push(cleanW);
+                    }
+                });
+            });
+
+            const resultsDiv = document.getElementById('rhymeResults');
+            if (matches.length > 0) {
+                // מיון התוצאות מהחרוז הכי ארוך להכי קצר (חרוזים ארוכים הם בדרך כלל איכותיים יותר)
+                matches.sort((a, b) => b.length - a.length);
+
+                resultsDiv.innerHTML = matches.map(m =>
+                    `<span class="rhyme-tag" onclick="insertRhyme('${m}')">${m}</span>`
+                ).join('');
+
+                if (typeof Toast === 'function') Toast("מצאתי חרוזים מהיצירות שלך!");
+            } else {
+                resultsDiv.innerHTML = "<small style='color:var(--text); opacity:0.7;'>לא נמצאו חרוזים בשירים קודמים.</small>";
+            }
+        }
+
+        // פונקציית עזר להכנסת החרוז לתוך השיר
+        function insertRhyme(rhyme) {
+            const contentArea = document.getElementById('noteContent');
+            if (contentArea) {
+                contentArea.value += ' ' + rhyme;
+                updateWordCount(); // עדכון מונה המילים אם קיים
+            }
+        }
+
+        function toggleMenu() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('overlay');
+            sb.classList.toggle('open');
+            ov.style.display = sb.classList.contains('open') ? 'block' : 'none';
+        }
+
+        function Page(pageId) {
+    // סגירת התפריט הצידי באופן אוטומטי בכל מעבר דף
+    // אנחנו קוראים לפונקציה שלך שסוגרת/פותחת את התפריט
+    if (typeof ToggleMenu === "function") {
+        // בודקים אם התפריט פתוח כרגע לפני שסוגרים, כדי למנוע פתיחה בטעות
+        const menu = document.getElementById('sideMenu'); // וודא שזה ה-ID של התפריט ב-HTML
+        if (menu && menu.classList.contains('active')) {
+            ToggleMenu();
+        }
+    }
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.getElementById('fab').style.display = (pageId === 'homePage' || pageId === 'listPage') ? 'flex' : 'none';
+
+    if (pageId === 'homePage') renderHome();
+    if (pageId === 'listPage') renderList();
+    if (pageId === 'inspirationPage') renderInspirations();
+    if (pageId === 'settingsPage') {
+        const usage = getStorageUsage();
+        document.getElementById('storage-status').innerText = usage + '%';
+        document.getElementById('storage-bar').style.width = usage + '%';
+    }
+}
+        
+        function filterBy(type) {
+    currentFilter = type;
+    currentSubFilter = 'all';
+
+    const titles = {
+        'home': 'דף הבית 🏠',
+        'שירים מלאים': 'שירים מלאים 🖋️',
+        'שירים קצרים': 'שירים קצרים ⚡',
+        'favorites': 'אהובים ❤️',
+        'רעיונות': 'רעיונות 💭',
+        'archived': 'ארכיון 📁',
+        'login': 'החשבון שלי 👤',
+        'inspiration': 'השראות 💡',
+        'editor': 'כתיבת שיר חדש ✍️'
+    };
+
+    if (document.getElementById('app-title')) {
+        document.getElementById('app-title').innerText = titles[type] || 'Poetly';
+    }
+
+    const overlay = document.getElementById('overlay');
+    if (typeof toggleMenu === 'function' && overlay && (overlay.style.display === 'block' || overlay.style.display === 'flex')) {
+        toggleMenu(); 
+    }
+
+    const loginPage = document.getElementById('loginPage');
+    const inspPage = document.getElementById('inspirationPage');
+    const homePage = document.getElementById('homePage');
+    const landingPage = document.getElementById('landingPage');
+
+    if (loginPage) loginPage.style.display = 'none';
+    if (inspPage) inspPage.style.display = 'none';
+    if (landingPage) landingPage.style.display = 'none';
+    if (homePage) homePage.style.display = 'none';
+
+    // הבלוק המתוקן שחיכית לו:
+    if (type === 'login') {
+        if (loginPage) {
+            loginPage.style.display = 'block';
+        }
+        
+        // --- פקודת העדכון הקריטית ---
+        if (typeof window.updateProfilePage === 'function') {
+            window.updateProfilePage();
+        }
+        // ----------------------------
+        
+        window.scrollTo(0, 0);
+    }
+    else if (type === 'inspiration') {
+        if (inspPage) inspPage.style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+    else if (type === 'home' || type === 'landingPage_skip') {
+        if (homePage) homePage.style.display = 'block'; 
+        if (typeof Page === 'function') Page('homePage'); 
+        if (typeof renderNotes === 'function') renderNotes();
+    }
+    else if (type === 'editor') {
+        if (typeof Page === 'function') Page('editorPage');
+    }
+    else {
+        if (typeof Page === 'function') Page('listPage');
+        if (typeof renderNotes === 'function') renderNotes();
+    }
+}
+
+
+function openInspirationModal() {
+    // 1. סגירת התפריט בכוח - בלי Toggle ובלי שאלות
+    const menu = document.getElementById('sideMenu') || document.querySelector('.side-menu');
+    if (menu) {
+        menu.classList.remove('active');
+        // אם יש לך עוד קלאסים שפותחים אותו, תוסיף אותם כאן
+    }
+
+    // 2. הצגת המודאל
+    const modal = document.getElementById('inspirationModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+    
+    // 3. טעינת הרשימה
+    if (typeof renderInspirations === 'function') {
+        renderInspirations();
+    }
+}
+
+
+function closeInspirationModal() {
+    const modal = document.getElementById('inspirationModal');
+    if (modal) modal.style.display = 'none';
+}
+        function renderHome() {
+            const activeNotes = notes.filter(n => !n.archived);
+            // --- חישוב זיכרונות ---
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const monthDay = todayStr.slice(5);
+            const memories = notes.filter(n => n.date.includes(monthDay) && !n.date.includes(todayStr.slice(0, 4)));
+
+            let memoriesHtml = '';
+            if (memories.length > 0) {
+                memoriesHtml = `
+            <div class="memories-section" style="margin-top: 20px; padding: 15px; background: var(--primary); color: white; border-radius: 12px; text-align: right;">
+                <h3 style="margin: 0 0 10px 0; font-size: 1.1em;">⏳ היום לפני...</h3>
+                ${memories.map(m => `
+                    <div onclick="editNote(${m.id})" style="cursor: pointer; border-bottom: 1px dotted rgba(255,255,255,0.3); padding: 8px 0; font-size: 0.95em;">
+                        <strong>${m.title}</strong> <span style="opacity: 0.8; font-size: 0.8em;">(${m.date.split('-')[0]})</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+            }
+            // ----------------------
+            const totalWords = activeNotes.reduce((acc, n) => acc + (n.content ? n.content.trim().split(/\s+/).length : 0), 0);
+
+            document.getElementById('stat-total').innerText = activeNotes.length;
+            document.getElementById('stat-fav').innerText = notes.filter(n => n.fav).length;
+            document.getElementById('stat-words').innerText = totalWords;
+            document.getElementById('daily-prompt').innerText = "💡 השראה יומית: " + prompts[Math.floor(Math.random() * prompts.length)];
+
+            const lastNote = activeNotes[0];
+            const container = document.getElementById('last-note-container');
+            if (lastNote) {
+                container.innerHTML = `
+    ${memoriesHtml}
+    <h3>המשך לעבוד ✍️</h3>
+    <div class="note-card" onclick="editNote(${lastNote.id})">
+        <span class="note-title">${lastNote.title}</span>
+        <div class="note-preview">${lastNote.content}</div>
+    </div>`;
+            } else {
+                container.innerHTML = `<div style="text-align:center; padding:20px; opacity:0.5">עוד לא כתבת שירים. לחץ על ה-+ למטה כדי להתחיל!</div>`;
+            }
+        }
+
+        function renderList() {
+            const list = document.getElementById('itemsList');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+
+            const relevantNotes = notes.filter(n => {
+                if (currentFilter === 'archived') return n.archived;
+                if (n.archived) return false;
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'favorites') return n.fav;
+                return n.category === currentFilter;
+            });
+
+            // יצירת סינוני תתי קטגוריה
+            const subs = [...new Set(relevantNotes.map(n => n.sub).filter(s => s))];
+            const filterWrap = document.getElementById('subFilterContainer');
+            if (subs.length > 0) {
+                filterWrap.style.display = 'flex';
+                filterWrap.innerHTML = `<div class="filter-chip ${currentSubFilter === 'all' ? 'active' : ''}" onclick="setSubFilter('all')">הכל</div>`;
+                subs.forEach(s => {
+                    filterWrap.innerHTML += `<div class="filter-chip ${currentSubFilter === s ? 'active' : ''}" onclick="setSubFilter('${s}')">${s}</div>`;
+                });
+            } else {
+                filterWrap.style.display = 'none';
+            }
+
+            const filtered = relevantNotes.filter(n => {
+                const matchesSearch = n.title.toLowerCase().includes(searchTerm) || n.content.toLowerCase().includes(searchTerm);
+                const matchesSub = currentSubFilter === 'all' || n.sub === currentSubFilter;
+                return matchesSearch && matchesSub;
+            });
+
+            if (filtered.length === 0) list.innerHTML = `<div style="text-align:center; margin-top:50px; opacity:0.5;">לא נמצאו שירים...</div>`;
+
+            filtered.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.style.touchAction = 'pan-y';
+                card.style.position = 'relative'; // מבטיח שהמיקומים האבסולוטיים יעבדו
+
+                card.innerHTML = `
+                    <div class="favorite-heart ${n.fav ? 'active' : ''}" 
+                         onclick="toggleFav(${n.id}, event)" 
+                         style="position: absolute; left: 15px; top: 15px; cursor: pointer; font-size: 1.2rem; color: ${n.fav ? '#f43f5e' : '#94a3b8'};">
+                         ${n.fav ? '❤️' : '🩶'}
+                    </div>
+
+                   <div onclick="viewNote(${n.id})" style="cursor: pointer; padding-top: 5px;">
+    <span class="note-title" style="margin-left: 35px; display: block;">${n.title || 'ללא כותרת'}</span>
+    <div class="note-meta">${n.date} | ${n.category} ${n.sub ? '• ' + n.sub : ''}</div>
+    <div class="note-preview" style="margin-bottom: 35px;">${n.content ? n.content.substring(0, 100) : ''}...</div>
+</div>
+
+                    <div onclick="event.stopPropagation(); editNote(${n.id})" 
+                         style="position: absolute; left: 15px; bottom: 10px; cursor: pointer; font-size: 1.1rem; opacity: 0.8;" title="ערוך">
+                         ✏️
+                    </div>
+
+                   <div style="position: absolute; right: 15px; bottom: 10px;">
+    <button onclick="event.stopPropagation(); confirmDeleteNote(${n.id}, '${n.title.replace(/'/g, "\\'")}')" 
+            style="background: none; border: none; color: #f43f5e; cursor: pointer; font-size: 13px; font-weight: bold; padding: 5px;">
+        מחיקה
+    </button>
+</div>
+                `;
+
+                if (typeof setupLocalSwipeToDelete === 'function') {
+                    setupLocalSwipeToDelete(card, n.id);
+                }
+                list.appendChild(card);
+            });
+        }
+
+        function setSubFilter(sub) {
+            currentSubFilter = sub;
+            renderList();
+        }
+
+        function editNote(id) {
+            // 1. מציאת השיר במערך לפי ה-ID
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            // 2. הגדרת ה-ID הנוכחי כדי ששמירה תדע לעדכן ולא ליצור חדש
+            currentEditId = id;
+
+            // 3. מילוי השדות במודאל בנתונים הקיימים
+            document.getElementById('editorTitle').innerText = 'עריכת יצירה';
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteContent').value = note.content;
+            document.getElementById('noteCategory').value = note.category || 'שונות';
+            document.getElementById('noteSubCategory').value = note.sub || '';
+            document.getElementById('noteDate').value = note.date || new Date().toISOString().split('T')[0];
+
+            // 4. טיפול בכפתור הארכיון (אם הוא קיים)
+            const archiveBtn = document.getElementById('archiveBtn');
+            if (archiveBtn) {
+                archiveBtn.innerText = note.archived ? "החזר מארכיון" : "העבר לארכיון";
+            }
+
+            // 5. הצגת המודאל המטושטש (במקום מעבר דף)
+            document.getElementById('editorModal').style.display = 'flex';
+
+            // 6. עדכון מונה מילים וסגירת תפריט אם פתוח
+            updateWordCount();
+            if (typeof closeMenu === 'function') closeMenu();
+        }
+
+        function handleArchiveFromEditor() {
+            if (!currentEditId) return;
+            const index = notes.findIndex(n => n.id === currentEditId);
+            notes[index].archived = !notes[index].archived;
+            localStorage.setItem('poetly_notes', JSON.stringify(notes));
+            filterBy('home');
+        }
+
+        function openNewNote() {
+            currentEditId = null;
+            document.getElementById('editorTitle').innerText = 'יצירה חדשה';
+
+            // ניקוי וטעינת דראפט
+            document.getElementById('noteTitle').value = localStorage.getItem('poetly_title_draft') || '';
+            document.getElementById('noteContent').value = localStorage.getItem('poetly_draft') || '';
+            document.getElementById('noteSubCategory').value = '';
+            document.getElementById('noteDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('archiveBtn').innerText = "";
+
+            // הצגת המודאל (במקום לעבור דף)
+            document.getElementById('editorModal').style.display = 'flex';
+
+            updateWordCount();
+        }
+
+        // סגירה רגילה
+        function closeEditorModal() {
+            document.getElementById('editorModal').style.display = 'none';
+        }
+
+        // סגירה בלחיצה על הרקע המטושטש
+        function closeEditorOutside(event) {
+            if (event.target.id === 'editorModal') {
+                closeEditorModal();
+            }
+        }
+
+        function toggleFav(id, e) {
+            e.stopPropagation();
+            const index = notes.findIndex(n => n.id === id);
+            notes[index].fav = !notes[index].fav;
+            localStorage.setItem('poetly_notes', JSON.stringify(notes));
+            if (currentFilter === 'home') renderHome(); else renderList();
+        }
+
+        function goToSharePage() {
+            toggleMenu();
+            document.getElementById('app-title').innerText = "שיתוף אפליקציה 🚀";
+            Page('shareAppPage');
+        }
+
+        // פתיחת חלון ההגדרות
+        function openSettings() {
+            document.getElementById('settings-modal').style.display = 'flex';
+        }
+
+        // סגירת חלון ההגדרות
+        function closeSettings(event) {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        // שינוי ידני של ערכת הנושא
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            // עדכון האייקון בתוך המודאל (שמש/ירח)
+            document.getElementById('modal-theme-toggle').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        // משתנה שיחזיק את הטיימר של הבדיקה האוטומטית
+        let autoThemeInterval;
+
+        function toggleAutoTheme() {
+            const isAuto = document.getElementById('auto-theme-toggle').checked;
+
+            if (isAuto) {
+                // מפעיל בדיקה ראשונה מיד
+                checkTimeAndApplyTheme();
+                // קובע בדיקה חוזרת כל דקה (60000 מילישניות)
+                autoThemeInterval = setInterval(checkTimeAndApplyTheme, 60000);
+            } else {
+                // מפסיק את הבדיקה אם המשתמש כיבה את הכפתור
+                if (autoThemeInterval) clearInterval(autoThemeInterval);
+            }
+        }
+
+        function checkTimeAndApplyTheme() {
+            const now = new Date();
+            const hours = now.getHours();
+
+            // הגדרה: בין 20:00 ל-06:00 יהיה מצב כהה
+            const shouldBeDark = (hours >= 20 || hours < 6);
+
+            if (shouldBeDark) {
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.remove('dark');
+            }
+
+            // עדכון הכפתור הידני שיראה את המצב הנכון
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('modal-theme-toggle').innerText = isDark ? '☀️' : '🌙';
+        }
+        function shareCurrentNote() {
+            const title = document.getElementById('noteTitle').value || "שיר ללא כותרת";
+            const content = document.getElementById('noteContent').value;
+            const text = `*${title}*\n\n${content}\n\n_נשלח מ-Poetly_`;
+            if (navigator.share) navigator.share({ title: title, text: text }).catch(console.error);
+        }
+
+        function shareAppToFriend() {
+            // דגימה דינמית של ה-HTML הנוכחי
+            let currentHtml = document.documentElement.outerHTML;
+            // ניקוי המשתנים של הדאטה האישי כדי שהחבר יקבל אפליקציה ריקה
+            let cleanHtml = currentHtml.replace(/let notes = \[.*?\];/, "let notes = [];")
+                .replace(/let inspirations = \[.*?\];/, "let inspirations = [];");
+
+            const guide = `🎨 *מזמין אותך ל-Poetly!* 🎨\nהנה הקוד המעודכן לאפליקציה (גרסה עם דף בית וחיפוש).\n\nהוראות:\n1.  את הקוד כ-index.html\n2. פתח בטלפון.\n\n<!DOCTYPE html>\n` + cleanHtml;
+
+            if (navigator.share) {
+                navigator.share({ title: 'התקנת Poetly המעודכנת', text: guide }).catch(console.error);
+            } else {
+                showToast("השיתוף לא נתמך בדפדפן זה.");
+            }
+        }
+
+        // 1. שמירת השראה חדשה
+        // 1. שמירת השראה חדשה - תיקון הגדרת המשתנה
+        function saveInspiration() {
+            const textarea = document.getElementById('inspText');
+            const txt = textarea ? textarea.value.trim() : "";
+            if (!txt) return;
+
+            // שליפת הרשימה הקיימת מהזיכרון
+            let currentList = JSON.parse(localStorage.getItem('poetly_insp')) || [];
+
+            // הוספה לראש הרשימה
+            currentList.unshift({ id: Date.now(), content: txt });
+
+            // שמירה חזרה לזיכרון
+            localStorage.setItem('poetly_insp', JSON.stringify(currentList));
+
+            textarea.value = '';
+            renderInspirations(); // רענון התצוגה
+            if (typeof Toast === 'function') Toast("ההשראה נשמרה!");
+        }
+
+        // 2. הצגת רשימת ההשראות
+        function renderInspirations() {
+            const list = document.getElementById('inspList');
+            if (!list) return;
+            list.innerHTML = '';
+
+            const inspirationsList = JSON.parse(localStorage.getItem('poetly_insp')) || [];
+
+            inspirationsList.forEach((i, index) => {
+                list.innerHTML += `
+        <div class="note-card" style="margin-bottom:15px; padding:15px;">
+            <div class="note-preview">${i.content}</div>
+            <div class="insp-actions" style="display:flex; gap:10px; margin-top:10px;">
+                <button onclick="convertToPoem(${index})" style="background:#4CAF50; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; flex:1; font-weight:bold;">📝 הפוך לשיר</button>
+                <button onclick="deleteInspiration(${index})" style="background:#ff4d4d; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; flex:1; font-weight:bold;">🗑️ מחק</button>
+            </div>
+        </div>`;
+            });
+        }
+
+        function convertToPoem(index) {
+            try {
+                // 1. שליפה ישירה מהמקור
+                const data = localStorage.getItem('poetly_insp');
+                if (!data) return showToast("אין השראות שמורות בזיכרון.");
+
+                const list = JSON.parse(data);
+
+                // 2. בדיקה אם המערך קיים ואם האינדקס תקין
+                if (!Array.isArray(list) || list[index] === undefined || list[index] === null) {
+                    console.error("נתון פגום באינדקס:", index, list);
+                    return showToast("אופס, נראה שההשראה הזו פגומה. נסה למחוק אותה וליצור חדשה.");
+                }
+
+                const item = list[index];
+                let textToInsert = "";
+
+                // 3. חילוץ טקסט - בודק בזהירות רבה
+                if (typeof item === 'string') {
+                    textToInsert = item;
+                } else if (item && typeof item === 'object') {
+                    textToInsert = item.content || item.text || ""; // בודק כמה שמות אפשריים לשדות
+                }
+
+                if (!textToInsert) {
+                    return showToast("לא נמצא טקסט בתוך ההשראה הזו.");
+                }
+
+                // 4. הזרקה לממשק (ווידוא IDs)
+                const contentField = document.getElementById('noteContent');
+                const modal = document.getElementById('editorModal');
+
+                if (contentField && modal) {
+                    contentField.value = textToInsert;
+
+                    // פתיחת המודאל
+                    modal.style.display = 'flex';
+
+                    // סגירת חלון ההשראות (וודא שה-ID הזה קיים אצלך!)
+                    const inspModal = document.getElementById('inspirationModal');
+                    if (inspModal) inspModal.style.display = 'none';
+
+                    console.log("השראה הועברה בהצלחה!");
+                } else {
+                    showToast("שגיאה במבנה הדף: לא נמצא שדה noteContent או editorModal.");
+                }
+
+            } catch (err) {
+                console.error("שגיאה קריטית:", err);
+                showToast("קרתה שגיאה בלתי צפויה. בדוק את ה-Console.");
+            }
+        }
+        
+        renderHome();
+        function toggleRhymes() {
+            const container = document.getElementById('rhyme-container');
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                container.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                container.style.display = 'none';
+            }
+        }
+        function updateWordCount() {
+            const content = document.getElementById('noteContent').value;
+            // ספירת מילים: מנקים רווחים מיותרים ומפצלים לפי רווח
+            const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+            const chars = content.length;
+
+            const statsElement = document.getElementById('editor-stats');
+            if (statsElement) {
+                statsElement.innerText = `מילים: ${words} | תווים: ${chars}`;
+            }
+        }
+        function openSettings() {
+            document.getElementById('settings-modal').style.display = 'flex';
+        }
+
+        function closeSettings(event) {
+            // סגירה רק אם לחצו על האיקס או על הרקע המטושטש
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        // עדכון קטן לפונקציית ה-theme הקיימת כדי שתעדכן את האייקון בתוך המודאל
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('modal-theme-toggle').innerText = isDark ? '☀️' : '🌙';
+        }
+        function updateFontSize(size) {
+            // 1. עדכון המספר בתצוגה
+            const display = document.getElementById('font-size-display');
+            if (display) display.innerText = size + 'px';
+
+            // 2. עדכון גודל הגופן לכל האפליקציה
+            document.body.style.fontSize = size + 'px';
+
+            // 3. עדכון תיבות הטקסט
+            const textareas = document.querySelectorAll('textarea');
+            textareas.forEach(el => {
+                el.style.setProperty('font-size', size + 'px', 'important');
+            });
+
+            // 4. שמירה בזיכרון
+            localStorage.setItem('userFontSize', size);
+
+            // 5. עדכון הסטייל הדינמי (שים לב: זה חייב להיות בתוך הפונקציה!)
+            let styleTag = document.getElementById('dynamic-font-style');
+            if (!styleTag) {
+                styleTag = document.createElement('style');
+                styleTag.id = 'dynamic-font-style';
+                document.head.appendChild(styleTag);
+            }
+
+            styleTag.innerHTML = `
+        #itemsList div, #inspList div, .item-content, .settings-group label, .settings-btn { 
+            font-size: ${size}px !important; 
+        }
+    `; // <-- תוודא שיש כאן גרש הפוך ונקודה פסיק
+        }
+        // פונקציה שטוענת את כל ההגדרות מהזיכרון
+        function loadSavedSettings() {
+            // 1. טעינת גודל גופן
+            const savedSize = localStorage.getItem('preferredFontSize');
+            if (savedSize) {
+                const slider = document.getElementById('font-size-slider');
+                if (slider) slider.value = savedSize;
+                updateFontSize(savedSize); // מפעיל את השינוי בפועל
+            }
+
+            // 2. טעינת סוג גופן
+            const savedFont = localStorage.getItem('preferredFontFamily');
+            if (savedFont) {
+                const select = document.getElementById('font-family-select');
+                if (select) select.value = savedFont;
+                updateFontFamily(savedFont); // מפעיל את השינוי בפועל
+            }
+        }
+
+        // הפקודה הזו אומרת לדפדפן: "ברגע שסיימת לטעון את הדף, תפעיל את loadSavedSettings"
+        window.addEventListener('DOMContentLoaded', loadSavedSettings);
+        // --- ניהול השראות: מחיקה והמרה ---
+
+        function deleteInspiration(index) {
+    // קריאה למודאל האישור החדש
+    window.askConfirm("למחוק את ההשראה הזו?", () => {
+        
+        // 1. מחיקה מהמערך שרץ בזיכרון (הגרסה הקצרה שלך)
+        if (typeof inspirations !== 'undefined') {
+            inspirations.splice(index, 1);
+            
+            // 2. עדכון ה-LocalStorage
+            localStorage.setItem('poetly_insp', JSON.stringify(inspirations));
+        }
+
+        // 3. עדכון התצוגה על המסך
+        if (typeof renderInspirations === 'function') {
+            renderInspirations();
+        }
+
+        // 4. הודעת פידבק יפה
+        if (typeof showToast === 'function') {
+            showToast("ההשראה נמחקה בהצלחה 🗑️");
+        }
+    });
+}
+        function getStorageUsage() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += (localStorage[key].length * 2);
+                }
+            }
+            // החזרת אחוז עם ספרה אחת אחרי הנקודה
+            return (total / (5 * 1024 * 1024) * 100).toFixed(1);
+        }
+
+        function toggleChangelog() {
+            const content = document.getElementById('changelog-content');
+            if (content.style.display === "none") {
+                content.style.display = "block";
+            } else {
+                content.style.display = "none";
+            }
+        }
+        function initFontSize() {
+            let savedSize = localStorage.getItem('userFontSize');
+
+            // אם אין גודל שמור, או שהוא לא תקין (כמו ה-34 המציק)
+            if (!savedSize || parseInt(savedSize) > 30) {
+                savedSize = 18;
+                localStorage.setItem('userFontSize', 18);
+            }
+
+            // הפעלה מיידית
+            updateFontSize(savedSize);
+
+            // עדכון הסליידר כשהוא יהיה מוכן
+            const slider = document.getElementById('font-size-slider');
+            if (slider) slider.value = savedSize;
+        }
+
+        // 1. הסרנו את השורה של initFontSize כי היא גרמה לשגיאה
+
+        // 2. טיפול בדף השיתוף
+        const sharePage = document.getElementById('shareAppPage');
+        if (sharePage) {
+            // הגנה: אם המשתנה view לא קיים, נניח שאנחנו בדף הבית
+            const currentView = (typeof view !== 'undefined') ? view : 'home';
+
+            if (currentView === 'shareApp' || currentView === 'shareAppPage') {
+                sharePage.style.display = 'flex';
+
+                // הסתרה של דף הבית אם הוא קיים
+                const home = document.getElementById('homePage');
+                if (home) home.style.display = 'none';
+
+                // עדכון הכותרת אם היא קיימת
+                const title = document.getElementById('mainTitle');
+                if (title) title.innerText = "שששששש לא מגלים🤫";
+            } else {
+                sharePage.style.display = 'none';
+            }
+        } // סגירה נכונה של ה-if (sharePage)
+        function openSharePage() {
+            const el = document.getElementById('shareAppPage');
+            if (el) {
+                el.style.display = 'flex';
+            }
+        }
+
+        function closeSharePage() {
+            const el = document.getElementById('shareAppPage');
+            if (el) {
+                el.style.display = 'none';
+            }
+        }
+        async function saveNote() {
+            try {
+                const titleEl = document.getElementById('noteTitle');
+                const contentEl = document.getElementById('noteContent');
+                const categoryEl = document.getElementById('noteCategory');
+                const subEl = document.getElementById('noteSubCategory');
+                const dateEl = document.getElementById('noteDate');
+
+                if (!contentEl || !contentEl.value.trim()) {
+                    showToast("השיר ריק, תכתוב משהו!");
+                    return;
+                }
+
+                const titleVal = titleEl ? titleEl.value : 'ללא כותרת';
+                const contentVal = contentEl.value;
+                const categoryVal = categoryEl ? categoryEl.value : 'כללי';
+                const subVal = (subEl && subEl.value.trim() !== "") ? subEl.value : 'all';
+
+                // יצירת תאריך תקין למקרה שהשדה ריק
+                let dateVal = dateEl && dateEl.value ? dateEl.value : new Date().toISOString();
+
+                // 1. בדיקת משתמש מחובר ושמירה לענן
+                if (window.supabaseClient) {
+                    const { data: { user } } = await window.supabaseClient.auth.getUser();
+                    if (user) {
+                        console.log("מבצע שמירה לענן...");
+                        const { error } = await window.supabaseClient
+                            .from('poems')
+                            .insert([{
+                                title: titleVal,
+                                content: contentVal,
+                                category: categoryVal,
+                                sub_category: subVal,
+                                user_id: user.id,
+                                created_at: dateVal // הוספנו את השורה הזו כדי לפתור את שגיאת ה-NOT NULL
+                            }]);
+
+                        if (error) throw error;
+                        console.log("נשמר בהצלחה בענן");
+                    }
+                }
+
+                // 2. שמירה מקומית (LocalStorage)
+                const noteData = {
+                    title: titleVal,
+                    content: contentVal,
+                    category: categoryVal,
+                    sub: subVal,
+                    date: dateVal
+                };
+
+                if (typeof currentEditId !== 'undefined' && currentEditId) {
+                    const index = notes.findIndex(n => n.id === currentEditId);
+                    if (index !== -1) notes[index] = { ...notes[index], ...noteData };
+                } else {
+                    notes.unshift({ id: Date.now(), ...noteData, fav: false, archived: false });
+                }
+
+                localStorage.setItem('poetly_notes', JSON.stringify(notes));
+
+                // 3. ניקוי שדות ו-Drafts
+                localStorage.removeItem('poetly_draft');
+                localStorage.removeItem('poetly_title_draft');
+                if (titleEl) titleEl.value = '';
+                if (contentEl) contentEl.value = '';
+                if (subEl) subEl.value = '';
+                if (typeof currentEditId !== 'undefined') currentEditId = null;
+
+                // 4. סגירה ועדכון
+                if (typeof closeEditorModal === 'function') {
+                    closeEditorModal();
+                }
+
+                if (typeof renderNotes === 'function') {
+                    renderNotes();
+                }
+
+                console.log("✅ השיר נשמר והדף נסגר");
+
+            } catch (err) {
+                console.error("קריסה בשמירה:", err);
+                showToast("שגיאה בשמירה: " + err.message);
+            }
+        }
+        async function shareCurrentNote() {
+            const title = document.getElementById('viewTitle').innerText;
+            const content = document.getElementById('viewContent').innerText;
+            const shareText = `*${title}*\n\n${content}`;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: title, text: shareText });
+                } catch (err) {
+                    console.log("שיתוף בוטל");
+                }
+            } else {
+                navigator.clipboard.writeText(shareText);
+                showToast("השיר הועתק ללוח!");
+            }
+        }
+        function openPrivacy(event) {
+            // מונע מהקישור לנסות לטעון דף חדש בתוך האפליקציה עצמה
+            event.preventDefault();
+
+            const url = 'https://docs.google.com/document/d/18T6FI2Pqy_ulWEVbJCXJZ8FXzKDGfqyK4wmsOR3plKY/edit?usp=sharing';
+
+            // פתיחה בדפדפן החיצוני של הטלפון
+            window.open(url, '_blank');
+        }
+    </script>
+
+
+    </div>
+    </div>
+
+</body>
+
+</html>
