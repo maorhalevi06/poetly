@@ -1349,3 +1349,28 @@ window.exportToExcel = async function () {
         }
     }
 };
+document.addEventListener('DOMContentLoaded', async () => {
+    // 1. בדיקה אם Supabase מוכן
+    if (!window.supabaseClient) return;
+
+    // 2. בדיקה אם יש משתמש מחובר בזיכרון
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+
+    if (session) {
+        // אם יש משתמש - שלח אותו ישירות לעמוד הפרופיל/שירים
+        console.log("משתמש מחובר נמצא:", session.user.email);
+        updateProfilePage(); 
+        // אם יש לך פונקציה שמראה את דף הרשימה, כדאי לקרוא גם לה
+        // showPage('listPage'); 
+    } else {
+        // אם אין משתמש - תשאיר אותו בדף הלוגין
+        console.log("אין משתמש מחובר");
+        updateProfilePage(); // זה יציג את ה-Guest View שיצרנו
+    }
+
+    // 3. האזנה לשינויים במצב החיבור (התחברות/התנתקות בזמן אמת)
+    window.supabaseClient.auth.onAuthStateChange((event, session) => {
+        console.log("שינוי במצב חיבור:", event);
+        updateProfilePage();
+    });
+});
